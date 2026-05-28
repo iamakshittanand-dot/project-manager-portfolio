@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AKSHIT — Interactive Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --void: #010408;
+  --deep: #050d18;
+  --panel: #080f1e;
+  --border: rgba(0,200,255,0.12);
+  --cyan: #00c8ff;
+  --cyan-dim: rgba(0,200,255,0.35);
+  --cyan-glow: rgba(0,200,255,0.08);
+  --amber: #ffb300;
+  --amber-dim: rgba(255,179,0,0.3);
+  --red: #ff3a3a;
+  --green: #00ff9d;
+  --green-dim: rgba(0,255,157,0.2);
+  --magenta: #ff00ff;
+  --magenta-dim: rgba(255,0,255,0.25);
+  --magenta-glow: rgba(255,0,255,0.4);
+  --text-primary: #e8f4ff;
+  --text-secondary: rgba(200,220,255,0.55);
+  --text-muted: rgba(150,180,220,0.35);
+  --font-display: 'Orbitron', monospace;
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+#cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  width: 12px; height: 12px;
+  background: var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: transform 0.1s ease, opacity 0.2s;
+  box-shadow: 0 0 20px var(--cyan), 0 0 40px var(--cyan-dim);
+}
+
+#cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 9998;
+  width: 40px; height: 40px;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.25s ease, width 0.2s, height 0.2s;
+  transform: translate(-50%,-50%);
+}
+
+#scanlines {
+  position: fixed; inset: 0; z-index: 100;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+}
+
+#grid-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: grid-drift 30s linear infinite;
+}
+
+@keyframes grid-drift { from{background-position:0 0} to{background-position:60px 60px} }
+@keyframes fade-in { from{opacity:0} to{opacity:1} }
+@keyframes fade-in-up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+main { position: relative; z-index: 10; }
+
+/* ═════ HEADER ═════ */
+.header {
+  position: sticky; top: 0; z-index: 99;
+  background: linear-gradient(to bottom, rgba(1,4,8,0.95), rgba(1,4,8,0.8));
+  border-bottom: 1px solid var(--border);
+  padding: 20px 60px;
+  display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(20px);
+}
+
+.header-logo {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  text-shadow: 0 0 20px var(--cyan-dim);
+}
+
+.header-mode {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--cyan);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: rgba(0,200,255,0.1);
+  padding: 6px 12px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+.header-links {
+  display: flex; gap: 20px; align-items: center;
+}
+
+.header-links a {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.header-links a:hover {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+}
+
+@media (max-width: 900px) {
+  .header { padding: 16px 30px; flex-wrap: wrap; gap: 20px; }
+  .header-logo { font-size: 18px; }
+}
+
+/* ═════ GLASS PANEL ═════ */
+.glass {
+  background: linear-gradient(135deg, rgba(8,15,30,0.9), rgba(5,13,24,0.7));
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,200,255,0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* ═════ CONTAINER ═════ */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 40px;
+}
+
+@media (max-width: 768px) {
+  .container { padding: 40px 20px; }
+}
+
+/* ═════ SECTION TITLE ═════ */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 36px; font-weight: 700;
+  margin-bottom: 12px;
+  animation: fade-in-up 0.6s ease;
+}
+
+.section-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 40px;
+  animation: fade-in-up 0.6s ease 0.1s backwards;
+}
+
+/* ═════ FEATURE TABS ═════ */
+.feature-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.feature-tab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 12px 24px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: all 0.3s ease;
+}
+
+.feature-tab:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.feature-tab.active {
+  background: rgba(0,200,255,0.15);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 20px rgba(0,200,255,0.2);
+}
+
+/* ═════ FEATURE CONTENT ═════ */
+.feature-content {
+  display: none;
+}
+
+.feature-content.active {
+  display: block;
+  animation: fade-in 0.4s ease;
+}
+
+/* ═════ SECTION NAVIGATOR ═════ */
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.section-card {
+  glass;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.section-card:hover {
+  border-color: rgba(0,200,255,0.3);
+  box-shadow: 0 12px 40px rgba(0,200,255,0.1);
+  transform: translateY(-4px);
+}
+
+.section-card-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.section-card-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.section-card-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.section-card-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 8px 12px;
+  background: rgba(0,200,255,0.1);
+  border: 1px solid var(--cyan-dim);
+  color: var(--cyan);
+  border-radius: 2px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.section-card-btn:hover {
+  background: rgba(0,200,255,0.25);
+  border-color: var(--cyan);
+}
+
+/* ═════ Q&A EXPLORER ═════ */
+.qa-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.qa-filter-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all 0.3s ease;
+}
+
+.qa-filter-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.qa-filter-btn.active {
+  background: rgba(0,200,255,0.15);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.qa-search {
+  margin-bottom: 30px;
+}
+
+.qa-search input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(8,15,30,0.6);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.qa-search input:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 20px rgba(0,200,255,0.15);
+}
+
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qa-item {
+  glass;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.qa-item:hover {
+  border-color: rgba(0,200,255,0.3);
+  transform: translateX(4px);
+}
+
+.qa-question {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.qa-category {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+
+.qa-answer {
+  display: none;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.qa-item.expanded .qa-answer {
+  display: block;
+  animation: fade-in 0.4s ease;
+}
+
+.qa-related {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 12px;
+}
+
+/* ═════ PROJECT ROADMAP ═════ */
+.roadmap-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.form-input, .form-select, .form-textarea {
+  padding: 12px;
+  background: rgba(8,15,30,0.6);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+  grid-column: 1 / -1;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 20px rgba(0,200,255,0.15);
+}
+
+.form-btn-group {
+  display: flex;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+
+.btn-generate {
+  flex: 1;
+  padding: 12px;
+  background: rgba(0,200,255,0.2);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-generate:hover {
+  background: rgba(0,200,255,0.35);
+  box-shadow: 0 0 20px rgba(0,200,255,0.2);
+}
+
+.btn-generate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-clear {
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: all 0.3s ease;
+}
+
+.btn-clear:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.gantt-output {
+  display: none;
+}
+
+.gantt-output.show {
+  display: block;
+  animation: fade-in 0.4s ease;
+}
+
+.gantt-result {
+  glass;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.gantt-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 20px;
+}
+
+.gantt-chart {
+  margin-bottom: 20px;
+}
+
+.gantt-phase {
+  margin-bottom: 20px;
+}
+
+.gantt-phase-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.gantt-bar-container {
+  background: rgba(8,15,30,0.6);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  height: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.gantt-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--green-dim));
+  border-right: 2px solid var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  transition: all 0.4s ease;
+  min-width: 60px;
+}
+
+.gantt-bar-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gantt-dates {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.gantt-info {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 16px;
+  background: rgba(0,200,255,0.08);
+  border-left: 2px solid var(--cyan);
+  border-radius: 2px;
+  margin-top: 16px;
+}
+
+/* ═════ QUICK CONTACT ═════ */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.contact-card {
+  glass;
+  padding: 32px;
+  text-align: center;
+}
+
+.contact-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.contact-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+
+.contact-value {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-bottom: 16px;
+}
+
+.contact-link {
+  display: inline-block;
+  padding: 10px 20px;
+  background: rgba(0,200,255,0.15);
+  border: 1px solid var(--cyan-dim);
+  color: var(--cyan);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all 0.3s ease;
+}
+
+.contact-link:hover {
+  background: rgba(0,200,255,0.3);
+  border-color: var(--cyan);
+  box-shadow: 0 0 15px rgba(0,200,255,0.2);
+}
+
+.contact-form {
+  grid-column: 1 / -1;
+  glass;
+  padding: 32px;
+}
+
+.form-group-horizontal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.form-submit {
+  width: 100%;
+  padding: 14px;
+  background: rgba(0,200,255,0.2);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: all 0.3s ease;
+}
+
+.form-submit:hover {
+  background: rgba(0,200,255,0.35);
+  box-shadow: 0 0 20px rgba(0,200,255,0.2);
+}
+
+.form-success {
+  display: none;
+  padding: 16px;
+  background: rgba(0,255,157,0.15);
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin-top: 16px;
+}
+
+.form-success.show {
+  display: block;
+}
+
+/* ═════ FOOTER ═════ */
+.footer {
+  text-align: center;
+  padding: 40px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+.footer a {
+  color: var(--cyan);
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.footer a:hover {
+  color: var(--green);
+}
+
+/* ═════ RESPONSIVE ═════ */
+@media (max-width: 768px) {
+  .section-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .feature-tabs {
+    overflow-x: auto;
+    padding-bottom: 10px;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .roadmap-form {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="scanlines"></div>
+<div id="grid-bg"></div>
+
+<!-- ═════ HEADER ═════ -->
+<div class="header">
+  <div class="header-logo">AKSHIT.PM</div>
+  <div style="display:flex;gap:30px;align-items:center;flex-wrap:wrap;">
+    <div class="header-mode">► INTERACTIVE MODE</div>
+    <div class="header-links">
+      <a href="index.html">← Back to Resume</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ═════ INTERACTIVE MODE CONTAINER ═════ -->
+<div class="container">
+  <h1 class="section-title">Interactive Mode</h1>
+  <p class="section-desc">Navigate your resume interactively, explore recruiting questions, generate project roadmaps, or get in touch.</p>
+
+  <!-- ═════ FEATURE TABS ═════ -->
+  <div class="feature-tabs">
+    <button class="feature-tab active" data-feature="navigator">▸ Section Navigator</button>
+    <button class="feature-tab" data-feature="qa">▸ Q&A Explorer</button>
+    <button class="feature-tab" data-feature="roadmap">▸ Project Roadmap</button>
+    <button class="feature-tab" data-feature="contact">▸ Quick Contact</button>
+  </div>
+
+  <!-- ═════ FEATURE 1: SECTION NAVIGATOR ═════ -->
+  <div class="feature-content active" data-feature="navigator">
+    <div class="section-grid" id="navigator-grid">
+      <!-- Populated by JavaScript -->
+    </div>
+  </div>
+
+  <!-- ═════ FEATURE 2: Q&A EXPLORER ═════ -->
+  <div class="feature-content" data-feature="qa">
+    <div class="qa-filters" id="qa-filters">
+      <!-- Populated by JavaScript -->
+    </div>
+    <div class="qa-search">
+      <input type="text" id="qa-search" placeholder="Search questions..." />
+    </div>
+    <div class="qa-list" id="qa-list">
+      <!-- Populated by JavaScript -->
+    </div>
+  </div>
+
+  <!-- ═════ FEATURE 3: PROJECT ROADMAP ═════ -->
+  <div class="feature-content" data-feature="roadmap">
+    <div class="roadmap-form" id="roadmap-form">
+      <div class="form-group">
+        <label class="form-label">Project Name</label>
+        <input type="text" id="project-name" class="form-input" placeholder="Enter project name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phase Description</label>
+        <textarea id="phase-desc" class="form-textarea" placeholder="Describe the project phase..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Start Date</label>
+        <input type="date" id="start-date" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Date</label>
+        <input type="date" id="end-date" class="form-input" />
+      </div>
+      <div class="form-btn-group">
+        <button class="btn-generate" onclick="generateGantt()">Generate Roadmap</button>
+        <button class="btn-clear" onclick="clearRoadmapForm()">Clear</button>
+      </div>
+    </div>
+
+    <div class="gantt-output" id="gantt-output">
+      <div class="gantt-result">
+        <div class="gantt-title" id="gantt-result-title">Project Roadmap</div>
+        <div class="gantt-chart" id="gantt-chart">
+          <!-- Generated Gantt chart -->
+        </div>
+        <div class="gantt-info" id="gantt-info">
+          <!-- Duration info -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════ FEATURE 4: QUICK CONTACT ═════ -->
+  <div class="feature-content" data-feature="contact">
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-icon">📧</div>
+        <div class="contact-label">Email</div>
+        <div class="contact-value">iam.akshittanand@gmail.com</div>
+        <a href="mailto:iam.akshittanand@gmail.com" class="contact-link">Send Email</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon">📱</div>
+        <div class="contact-label">Phone</div>
+        <div class="contact-value">+91 82958 64249</div>
+        <a href="tel:+918295864249" class="contact-link">Call Me</a>
+      </div>
+
+      <div class="contact-form">
+        <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:24px;color:var(--cyan);">Quick Message</h3>
+        <form id="contact-form" onsubmit="handleContactSubmit(event)">
+          <div class="form-group-horizontal">
+            <div class="form-group">
+              <label class="form-label">Your Name</label>
+              <input type="text" id="contact-name" class="form-input" placeholder="Your name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your Email</label>
+              <input type="email" id="contact-email" class="form-input" placeholder="your@email.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" id="contact-subject" class="form-input" placeholder="What's this about?" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea id="contact-message" class="form-textarea" placeholder="Your message..." required></textarea>
+          </div>
+          <button type="submit" class="form-submit">Send Message</button>
+          <div class="form-success" id="form-success">✓ Message sent! I'll get back to you soon.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</main>
+
+<!-- ═════ FOOTER ═════ -->
+<div class="footer" id="contact">
+  © 2025 AKSHIT ANAND · AI-ENABLED PROJECT MANAGER · CHANDIGARH, INDIA
+  <br><br>
+  <a href="index.html">← Back to Main Resume</a>
+</div>
+
+<!-- Data layer (embedded for file:// compatibility) -->
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// RESUME DATA - Akshit.PM Interactive Mode Data Layer
+// ═══════════════════════════════════════════════════════════════════════
+
+const RESUME_DATA = {
+  personal: {
+    name: 'Akshit Anand',
+    title: 'Technical Project Manager',
+    email: 'iam.akshittanand@gmail.com',
+    phone: '+91-8295864249',
+    location: 'Chandigarh, India'
+  },
+
+  sections: [
+    { id: 'mission', title: 'Mission Brief', heading: 'I blend PM + AI to deliver smarter', summary: 'Project Coordinator in PM Office (PMO) with 6+ years in IT delivery and operations — supporting end-to-end project execution across planning, tracking, reporting, and stakeholder management.' },
+    { id: 'executive-summary', title: 'Executive Summary', heading: 'Leadership Overview', summary: 'Technical Project Manager with expertise in enterprise transformation programs, ITSM governance, operational excellence, and infrastructure modernization initiatives.' },
+    { id: 'enterprise-projects', title: 'Enterprise Projects', heading: 'Transformation Projects', summary: 'Selected enterprise programs focused on migration, automation, resiliency, and operational stability — delivered with governance and measurable business outcomes.' },
+    { id: 'governance-showcase', title: 'Platform Showcase', heading: 'Custom Project Governance Platform', summary: 'A custom-built project governance ecosystem designed to streamline enterprise project visibility, reporting, stakeholder management, and delivery tracking.' },
+    { id: 'timeline', title: 'Career Timeline', heading: 'Operational History', summary: '6+ years of escalating impact across IT delivery, FinTech, PMO operations, and process automation.' },
+    { id: 'projects', title: 'Active Projects', heading: 'Operational Projects & Initiatives', summary: 'Current and recent project portfolio showcasing execution across delivery, automation, and operational excellence.' },
+    { id: 'ecosystem', title: 'Skills Ecosystem', heading: 'Skills & Technology Ecosystem', summary: 'Categorized technical and leadership skills powering enterprise delivery, governance, automation, monitoring, and reporting.' },
+    { id: 'skills', title: 'Operating Stack', heading: 'Systems Capability', summary: 'The skills, tools, and certifications powering every delivery — straight from the field.' },
+    { id: 'metrics', title: 'Impact Metrics', heading: 'Delivery Intelligence', summary: 'Quantified outcomes directly from project delivery — numbers that appear on the resume.' },
+    { id: 'contact', title: 'Contact', heading: 'Engage Leadership', summary: 'Connect with Akshit for project opportunities, consulting, or strategic partnerships.' }
+  ]
+};
+
+const PREDEFINED_QA = [
+  { id: 1, category: 'Delivery Leadership', question: 'Can you walk us through your largest project delivery and how you managed the team?', answer: 'My largest delivery was the Splunk to Datadog enterprise migration — a complex multi-module transformation involving 400+ indexes and 4500+ knowledge objects. I coordinated cross-functional teams, established governance frameworks, and delivered zero critical slippages. Key success factors: clear RACI charts, weekly stakeholder reviews, and comprehensive risk tracking.', related: 'Splunk → Datadog Enterprise Migration' },
+  { id: 2, category: 'Agile & Execution', question: 'How do you approach project planning and execution?', answer: 'I follow a phased approach: (1) Chartering & requirements gathering, (2) Work breakdown with clear milestones, (3) Weekly execution tracking with RAID logs, (4) Bi-weekly stakeholder reviews, (5) Risk escalation when thresholds breach. I\'m experienced with JIRA, ClickUp, and custom Excel trackers for visibility. Success = zero ambiguity + early escalation.', related: 'Project Planning and Tracking' },
+  { id: 3, category: 'Governance', question: 'Tell me about your experience with ITSM governance and operational stability.', answer: 'I led the ITSM Infrastructure Stability Initiative, implementing incident/problem management governance frameworks using ServiceNow. Achieved zero recurring critical issues by coordinating vendor resolution, improving SLAs, and establishing escalation protocols. Also drove Okta resiliency program governance for 1600+ applications with phased rollout coordination.', related: 'ITSM Infrastructure Stability Initiative' },
+  { id: 4, category: 'Technical Understanding', question: 'How do you bridge the gap between technical teams and business stakeholders?', answer: 'I translate technical complexity into business language through dashboards, executive summaries, and clear metrics. Example: In the Datadog migration, I created trackers showing migration progress, cost impact ($350K savings), and infrastructure optimization. This helps leaders make informed decisions while keeping technical teams aligned on priorities.', related: 'Dashboards & Custom Trackers' },
+  { id: 5, category: 'Automation & Innovation', question: 'What\'s your approach to process automation and eliminating manual work?', answer: 'I use AI + automation stack (Claude, n8n, Slack workflows) to eliminate toil. Example: CCB Lite Automation cut onboarding from 60 days to 3 days via ServiceNow-Slack integration and DevOps automation. I also built Excel VBA dashboards and financial automation tools. Philosophy: If a task repeats, it should automate.', related: 'CCB Lite Automation Initiative' },
+  { id: 6, category: 'Risk Management', question: 'Walk me through how you identify and manage project risks.', answer: 'I maintain RAID logs (Risks, Assumptions, Issues, Dependencies) updated weekly. Risk framework: (1) Identify during planning, (2) Assess likelihood/impact, (3) Assign owners & mitigation plans, (4) Escalate if SLA-breaching. In large migrations, I run pre-mortems and establish fallback procedures. Transparency with stakeholders is key — no surprises.', related: 'Risk and Issue Management' },
+  { id: 7, category: 'Stakeholder Management', question: 'How do you handle conflicting priorities across multiple stakeholders?', answer: 'I establish clear governance: (1) Weekly steering committees with RACI clarity, (2) Documented priority matrix with business impact metrics, (3) Regular 1-on-1s with key sponsors. In the Okta program, I coordinated 3 regions with competing priorities — success came through transparent reporting and phased rollout planning that addressed each region\'s concerns.', related: 'Okta Resiliency & DR Program' },
+  { id: 8, category: 'Metrics & Reporting', question: 'How do you measure and communicate project success?', answer: 'I use balanced scorecard approach: (1) Delivery metrics (schedule/budget/scope), (2) Quality metrics (defects, SLAs), (3) Business outcomes (cost savings, throughput). Created dashboards showing 40%+ visibility improvement and 100% reporting accuracy. I report weekly to steering with green/amber/red status and escalate risks early.', related: 'Delivery Metrics and Dashboards' },
+  { id: 9, category: 'Leadership Approach', question: 'How do you motivate and develop your team?', answer: 'I lead with clarity and empowerment: (1) Clear goals & ownership via RACI, (2) Regular feedback & recognition, (3) Skill-building opportunities via coaching, (4) Psychological safety for raising risks. I\'ve led 12+ member teams across regions. Success = team feels heard, understands why work matters, and has autonomy to execute.', related: 'Stakeholder & Client Communication' },
+  { id: 10, category: 'Offshore Coordination', question: 'How do you manage offshore teams and global coordination?', answer: 'I use distributed governance: (1) Overlapping standups (9am IST + 6pm IST for US), (2) Asynchronous JIRA updates with clear documentation, (3) Weekly sync-ups recorded for context. In Datadog migration, I coordinated US, India, and APAC teams — success came through time-zone aware planning and clear escalation paths.', related: 'Splunk → Datadog Enterprise Migration' },
+  { id: 11, category: 'Process Optimization', question: 'Give an example of process improvement you\'ve led.', answer: 'CCB Lite Automation: Reduced onboarding from 60 days → 3 days via automation. Analyzed workflow bottlenecks, identified 13 validation steps that could automate, built ServiceNow-Slack-Jenkins pipeline. Outcome: 95% faster onboarding, 0 manual touchpoints. Measured RoI: 2-week payback on automation investment.', related: 'CCB Lite Automation Initiative' },
+  { id: 12, category: 'Continuous Improvement', question: 'How do you stay current with new PM methodologies and tools?', answer: 'I invest in certifications (PSPO I, ITIL 4 Foundation), experiment with emerging tools (Claude, n8n, Julius.ai), and contribute to PM communities. Recently integrated AI into project dashboards and workflows — exploring ways to augment team capabilities. I believe in continuous learning and translating innovation into team delivery.', related: 'AI & Automation Tools Integration' }
+];
+
+window.RESUME_DATA = RESUME_DATA;
+window.PREDEFINED_QA = PREDEFINED_QA;
+</script>
+
+<script>
+// ═════════════════════════════════════════════════════════════════════════
+// CUSTOM CURSOR
+// ═════════════════════════════════════════════════════════════════════════
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX;
+  my = e.clientY;
+  cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.transform = `translate(${rx - 20}px, ${ry - 20}px)`;
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, input, textarea').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.width = '60px';
+    ring.style.height = '60px';
+    ring.style.borderColor = 'rgba(0,200,255,0.5)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.width = '40px';
+    ring.style.height = '40px';
+    ring.style.borderColor = 'rgba(0,200,255,0.25)';
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════
+// FEATURE TAB SWITCHING
+// ═════════════════════════════════════════════════════════════════════════
+function setupTabSwitching() {
+  document.querySelectorAll('.feature-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const feature = btn.getAttribute('data-feature');
+      
+      // Update active tab
+      document.querySelectorAll('.feature-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // Update active content - use .feature-content specifically
+      document.querySelectorAll('.feature-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      // Find and activate the matching content div
+      const contentEl = document.querySelector(`.feature-content[data-feature="${feature}"]`);
+      if (contentEl) {
+        contentEl.classList.add('active');
+      }
+    });
+  });
+}
+
+// Call setup when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupTabSwitching);
+} else {
+  setupTabSwitching();
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// FEATURE 1: SECTION NAVIGATOR
+// ═════════════════════════════════════════════════════════════════════════
+function initSectionNavigator() {
+  const grid = document.getElementById('navigator-grid');
+  const data = window.RESUME_DATA || {};
+  const sections = data.sections || [];
+  
+  grid.innerHTML = sections.map(section => `
+    <div class="section-card">
+      <div class="section-card-title">${section.title}</div>
+      <div class="section-card-subtitle">${section.heading}</div>
+      <div class="section-card-desc">${section.summary}</div>
+      <a href="index.html#${section.id}" class="section-card-btn">View Full ▸</a>
+    </div>
+  `).join('');
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// FEATURE 2: Q&A EXPLORER
+// ═════════════════════════════════════════════════════════════════════════
+let currentQAList = [];
+
+function initQAExplorer() {
+  try {
+    const data = window.PREDEFINED_QA || [];
+    currentQAList = [...data];
+    
+    // Build category filters
+    const categories = [...new Set(data.map(q => q.category))];
+    const filterContainer = document.getElementById('qa-filters');
+    
+    if (filterContainer) {
+      let filtersHTML = '<button class="qa-filter-btn active" onclick="filterQA(\'all\')">All Questions</button>';
+      categories.forEach(cat => {
+        filtersHTML += `<button class="qa-filter-btn" onclick="filterQA('${cat}')">${cat}</button>`;
+      });
+      filterContainer.innerHTML = filtersHTML;
+    }
+    
+    renderQAList(currentQAList);
+  } catch (e) {
+    console.error('Error initializing Q&A Explorer:', e);
+  }
+}
+
+function filterQA(category) {
+  try {
+    const data = window.PREDEFINED_QA || [];
+    
+    // Update active button
+    document.querySelectorAll('.qa-filter-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Filter data
+    if (category === 'all') {
+      currentQAList = [...data];
+    } else {
+      currentQAList = data.filter(q => q.category === category);
+    }
+    
+    renderQAList(currentQAList);
+  } catch (e) {
+    console.error('Error filtering Q&A:', e);
+  }
+}
+
+function renderQAList(list) {
+  try {
+    const container = document.getElementById('qa-list');
+    
+    if (container) {
+      let htmlContent = '';
+      list.forEach(qa => {
+        htmlContent += `
+          <div class="qa-item" onclick="toggleQA(this)">
+            <div class="qa-category">${qa.category}</div>
+            <div class="qa-question">${qa.question}</div>
+            <div class="qa-answer">
+              <p>${qa.answer}</p>
+              <div class="qa-related">🔗 Related: ${qa.related || 'General'}</div>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = htmlContent;
+    }
+  } catch (e) {
+    console.error('Error rendering Q&A list:', e);
+  }
+}
+
+function toggleQA(element) {
+  element.classList.toggle('expanded');
+}
+
+function initQASearch() {
+  try {
+    const searchInput = document.getElementById('qa-search');
+    if (searchInput) {
+      searchInput.addEventListener('keyup', (e) => {
+        const query = e.target.value.toLowerCase();
+        const data = window.PREDEFINED_QA || [];
+        
+        const filtered = data.filter(qa => 
+          qa.question.toLowerCase().includes(query) || 
+          qa.answer.toLowerCase().includes(query)
+        );
+        
+        currentQAList = filtered;
+        renderQAList(currentQAList);
+      });
+    }
+  } catch (e) {
+    console.error('Error setting up Q&A search:', e);
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// FEATURE 3: PROJECT ROADMAP GENERATOR
+// ═════════════════════════════════════════════════════════════════════════
+function generateGantt() {
+  const projectName = document.getElementById('project-name').value;
+  const phaseDesc = document.getElementById('phase-desc').value;
+  const startDate = document.getElementById('start-date').value;
+  const endDate = document.getElementById('end-date').value;
+  
+  if (!projectName || !phaseDesc || !startDate || !endDate) {
+    alert('Please fill all fields');
+    return;
+  }
+  
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  
+  if (end <= start) {
+    alert('End date must be after start date');
+    return;
+  }
+  
+  // Calculate duration
+  const diffTime = Math.abs(end - start);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const diffWeeks = Math.ceil(diffDays / 7);
+  const diffMonths = Math.ceil(diffDays / 30);
+  
+  // Calculate bar width percentage
+  const maxDays = 365; // assume max 1 year
+  const widthPercent = Math.min((diffDays / maxDays) * 100, 95);
+  
+  // Generate Gantt chart
+  const chartHTML = `
+    <div class="gantt-phase">
+      <div class="gantt-phase-name">${phaseDesc}</div>
+      <div class="gantt-bar-container">
+        <div class="gantt-bar" style="width: ${widthPercent}%;">
+          <div class="gantt-bar-text">${diffDays} days</div>
+        </div>
+      </div>
+      <div class="gantt-dates">
+        <span>${start.toLocaleDateString()}</span>
+        <span>${end.toLocaleDateString()}</span>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('gantt-chart').innerHTML = chartHTML;
+  
+  // Show info
+  document.getElementById('gantt-info').innerHTML = `
+    ✓ Duration: <strong>${diffDays} days</strong> (~${diffWeeks} weeks / ~${diffMonths} months)
+    <br>Timeline: <strong>${start.toLocaleDateString()} to ${end.toLocaleDateString()}</strong>
+  `;
+  
+  document.getElementById('gantt-result-title').textContent = `${projectName} Roadmap`;
+  document.getElementById('gantt-output').classList.add('show');
+}
+
+function clearRoadmapForm() {
+  document.getElementById('project-name').value = '';
+  document.getElementById('phase-desc').value = '';
+  document.getElementById('start-date').value = '';
+  document.getElementById('end-date').value = '';
+  document.getElementById('gantt-output').classList.remove('show');
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// FEATURE 4: QUICK CONTACT
+// ═════════════════════════════════════════════════════════════════════════
+function handleContactSubmit(e) {
+  e.preventDefault();
+  
+  const name = document.getElementById('contact-name').value;
+  const email = document.getElementById('contact-email').value;
+  const subject = document.getElementById('contact-subject').value;
+  const message = document.getElementById('contact-message').value;
+  
+  // Create mailto link
+  const mailtoLink = `mailto:iam.akshittanand@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+  
+  window.location.href = mailtoLink;
+  
+  // Show success message
+  const successMsg = document.getElementById('form-success');
+  successMsg.classList.add('show');
+  
+  setTimeout(() => {
+    successMsg.classList.remove('show');
+    document.getElementById('contact-form').reset();
+  }, 3000);
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// INITIALIZE ON PAGE LOAD
+// ═════════════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    setupTabSwitching();
+    initSectionNavigator();
+    initQAExplorer();
+    initQASearch();
+  } catch (e) {
+    console.error('Initialization error:', e);
+  }
+});
+</script>
+
+</body>
+</html>
