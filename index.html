@@ -313,28 +313,28 @@
 
   /* ═══════════════════════════ MISSION BRIEF ═══════════════════════════ */
   #mission {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-top: 20px;
   }
 
-  .mission-left { max-width: 600px; }
+  .mission-left { max-width: 100%; }
 
   .mission-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-    margin-top: 40px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
   }
 
   .mission-card {
-    padding: 28px;
+    padding: 20px;
     transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 280px;
+    min-height: auto;
   }
   .mission-card:hover {
     border-color: var(--cyan-dim);
@@ -342,24 +342,24 @@
     box-shadow: 0 24px 60px rgba(0,0,0,0.35);
   }
   .mission-card-icon {
-    font-size: 32px;
-    margin-bottom: 16px;
+    font-size: 28px;
+    margin-bottom: 12px;
     display: block;
   }
   .mission-card-title {
     font-family: var(--font-display);
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--cyan);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     letter-spacing: 0.05em;
   }
   .mission-card-text {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-secondary);
-    line-height: 1.7;
+    line-height: 1.5;
     flex-grow: 1;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
 
   /* ═══════════════════════════ TIMELINE ═══════════════════════════ */
@@ -1696,7 +1696,7 @@ function generateResumePDF() {
   <nav class="hud-nav">
     <a href="#mission">Mission</a>
     <a href="#timeline">Timeline</a>
-    <a href="#projects">Operations</a>
+    <a href="#enterprise-projects">Operations</a>
     <a href="#skills">Systems</a>
     <a href="#metrics">Metrics</a>
     <a href="#contact">Deploy</a>
@@ -1735,7 +1735,7 @@ function generateResumePDF() {
 
       <!-- CTA buttons -->
       <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;">
-        <a class="btn-primary" href="#projects">View Projects</a>
+        <a class="btn-primary" href="#enterprise-projects">View Projects</a>
         <button class="btn-ghost" onclick="generateResumePDF()" style="font-family: var(--font-display); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; padding: 16px 36px; border: 1px solid var(--border); color: var(--text-secondary); background: transparent; border-radius: 3px; cursor: pointer; transition: all 0.3s;">Download Resume</button>
         <a class="btn-ghost" href="#contact">Contact Me</a>
       </div>
@@ -2270,9 +2270,9 @@ function generateResumePDF() {
 
   <!-- ══════════ ACTIVE OPERATIONS / PROJECTS ══════════ -->
   <section id="projects">
-    <div class="sec-tag reveal">Active Operations</div>
-    <h2 class="sec-title reveal reveal-delay-1">Project <span style="color:var(--cyan)">Command Log</span></h2>
-    <p class="sec-desc reveal reveal-delay-2">Key initiatives executed across migration, automation, PMO operations, and AI-enabled delivery.</p>
+    <div class="sec-tag reveal">Operational Portfolio</div>
+    <h2 class="sec-title reveal reveal-delay-1">Active <span style="color:var(--cyan)">Initiatives</span></h2>
+    <p class="sec-desc reveal reveal-delay-2">Current operational initiatives and supporting projects in migration, automation, PMO operations, and AI-enabled delivery.</p>
 
     <div class="projects-grid" style="margin-top:60px">
 
