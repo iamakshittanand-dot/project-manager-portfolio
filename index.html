@@ -32,7 +32,10 @@
     --font-body: 'Inter', sans-serif;
   }
 
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
 
   body {
     background: var(--void);
@@ -240,7 +243,7 @@
 
   .scroll-hint {
     position: absolute;
-    bottom: 40px; left: 50%; transform: translateX(-50%);
+    bottom: 14px; left: 50%; transform: translateX(-50%);
     display: flex; flex-direction: column; align-items: center; gap: 8px;
     font-family: var(--font-mono); font-size: 10px;
     color: var(--text-muted); letter-spacing: 0.15em;
@@ -645,13 +648,13 @@
     margin-top: 50px;
     align-items: start;
   }
-  
+
   .skills-layout > div:first-child {
     display: flex;
     flex-direction: column;
     gap: 24px;
   }
-  
+
   .skills-layout > div:last-child {
     display: flex;
     flex-direction: column;
@@ -718,6 +721,37 @@
     transform: translateY(-2px);
   }
 
+  .tool-category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .tool-category-card {
+    padding: 20px;
+    min-height: 160px;
+  }
+
+  .tool-category-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--cyan);
+    margin-bottom: 12px;
+  }
+
+  .tool-category-card .tools-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 800px) {
+    .tool-category-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
   /* Skills sidebar sections */
   .skills-section-header {
     font-family: var(--font-mono);
@@ -730,7 +764,7 @@
     align-items: center;
     gap: 12px;
   }
-  
+
   .skills-section-header::before {
     content: '';
     display: inline-block;
@@ -748,7 +782,7 @@
     transition: all 0.3s ease;
     border: 1px solid var(--border);
   }
-  
+
   .cert-item:hover {
     border-color: var(--cyan-dim);
     background: linear-gradient(135deg, rgba(0,200,255,0.04), transparent);
@@ -1236,11 +1270,11 @@
   /* ═══════════════════════════ MAGENTA NEON ACCENTS ═══════════════════════════ */
   .accent-magenta { color: var(--magenta); }
   .accent-magenta-glow { color: var(--magenta); text-shadow: 0 0 20px var(--magenta-glow), 0 0 40px rgba(255,0,255,0.15); }
-  
+
   .border-magenta { border-color: var(--magenta-dim) !important; }
   .border-magenta:hover { border-color: var(--magenta) !important; box-shadow: 0 0 20px rgba(255,0,255,0.15) !important; }
 
-  .highlight-magenta { 
+  .highlight-magenta {
     background: linear-gradient(135deg, rgba(255,0,255,0.08), rgba(255,0,255,0.02)) !important;
     border: 1px solid var(--magenta-dim) !important;
     box-shadow: inset 0 0 20px rgba(255,0,255,0.06);
@@ -1250,7 +1284,7 @@
   .tag.magenta:hover { border-color: var(--magenta); box-shadow: 0 0 15px rgba(255,0,255,0.12); }
 
   /* Magenta accent indicators for key metrics */
-  .metric-badge { 
+  .metric-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1264,7 +1298,7 @@
     letter-spacing: 0.1em;
   }
 
-  .metric-indicator { 
+  .metric-indicator {
     display: inline-block;
     width: 8px;
     height: 8px;
@@ -1274,7 +1308,7 @@
     animation: pulse-indicator 2s ease-in-out infinite;
   }
 
-  @keyframes pulse-indicator { 
+  @keyframes pulse-indicator {
     0%, 100% { opacity: 1; box-shadow: 0 0 12px var(--magenta); }
     50% { opacity: 0.5; box-shadow: 0 0 6px var(--magenta); }
   }
@@ -1293,7 +1327,7 @@
   .accent-corner.br { bottom: 0; right: 0; border-bottom: 2px solid var(--magenta-dim); border-right: 2px solid var(--magenta-dim); }
 
   /* Floating accent boxes */
-  .accent-float { 
+  .accent-float {
     position: relative;
     padding: 2px;
     border: 1px solid var(--magenta-dim);
@@ -1305,7 +1339,7 @@
     transition: all 300ms ease;
   }
 
-  .accent-float:hover { 
+  .accent-float:hover {
     border-color: var(--magenta);
     box-shadow: 0 0 20px rgba(255,0,255,0.2), inset 0 0 10px rgba(255,0,255,0.05);
   }
@@ -1325,7 +1359,7 @@
     box-shadow: 0 0 20px rgba(255,0,255,0.2);
   }
 
-  .btn-magenta:hover { 
+  .btn-magenta:hover {
     box-shadow: 0 0 40px rgba(255,0,255,0.4), inset 0 0 20px rgba(255,0,255,0.1);
     transform: translateY(-2px);
   }
@@ -1342,11 +1376,978 @@
     border-left: 3px solid var(--magenta);
     padding-left: 12px;
   }
+
+  /* ═══════════════════════════ PROFILE IMAGE FRAME ═══════════════════════════ */
+  .hero-profile-container {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fade-in-up 1s ease forwards;
+    animation-delay: 0.8s;
+    opacity: 0;
+  }
+
+  .profile-frame {
+    position: relative;
+    width: 340px;
+    height: 420px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow:
+      0 0 60px rgba(0, 200, 255, 0.3),
+      0 0 120px rgba(255, 0, 255, 0.15),
+      inset 0 0 40px rgba(0, 200, 255, 0.08);
+    border: 2px solid rgba(0, 200, 255, 0.4);
+    background: linear-gradient(135deg, rgba(0, 200, 255, 0.05), rgba(255, 0, 255, 0.03));
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  .profile-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 200, 255, 0.1) 0%, transparent 50%, rgba(255, 0, 255, 0.05) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .profile-frame::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border: 1px solid transparent;
+    border-image: linear-gradient(135deg, #00c8ff, #ff00ff, #00c8ff) 1;
+    border-radius: 12px;
+    opacity: 0.5;
+    animation: border-glow 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .profile-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(1.05) contrast(1.1) saturate(0.95);
+    transition: filter 0.3s ease;
+  }
+
+  .profile-frame:hover .profile-image {
+    filter: brightness(1.15) contrast(1.15) saturate(1);
+  }
+
+  .profile-accent-corner {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-style: solid;
+    border-color: var(--cyan);
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  .profile-accent-corner.tl {
+    top: 12px;
+    left: 12px;
+    border-width: 2px 0 0 2px;
+  }
+
+  .profile-accent-corner.tr {
+    top: 12px;
+    right: 12px;
+    border-width: 2px 2px 0 0;
+  }
+
+  .profile-accent-corner.bl {
+    bottom: 12px;
+    left: 12px;
+    border-width: 0 0 2px 2px;
+  }
+
+  .profile-accent-corner.br {
+    bottom: 12px;
+    right: 12px;
+    border-width: 0 2px 2px 0;
+  }
+
+  .profile-status-badge {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(0, 200, 255, 0.15), rgba(255, 0, 255, 0.1));
+    border: 1px solid rgba(0, 200, 255, 0.5);
+    padding: 10px 14px;
+    border-radius: 24px;
+    backdrop-filter: blur(10px);
+    z-index: 4;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    box-shadow: 0 0 20px rgba(0, 200, 255, 0.2);
+  }
+
+  .profile-status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% {
+      box-shadow:
+        0 0 60px rgba(0, 200, 255, 0.3),
+        0 0 120px rgba(255, 0, 255, 0.15),
+        inset 0 0 40px rgba(0, 200, 255, 0.08);
+    }
+    50% {
+      box-shadow:
+        0 0 80px rgba(0, 200, 255, 0.5),
+        0 0 160px rgba(255, 0, 255, 0.25),
+        inset 0 0 60px rgba(0, 200, 255, 0.15);
+    }
+  }
+
+  @keyframes border-glow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* Command header layout with image */
+  #command-header > div:first-of-type {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 60px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .command-header-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 600px;
+  }
+
+  /* Responsive adjustments for profile image */
+  @media (max-width: 1200px) {
+    #command-header > div:first-of-type {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .hero-profile-container {
+      order: -1;
+      margin-bottom: 20px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .profile-frame {
+      width: 280px;
+      height: 360px;
+    }
+    #command-header > div:first-of-type {
+      gap: 30px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    section {
+      min-height: auto;
+      padding: 40px clamp(12px, 4vw, 40px) !important;
+    }
+
+    .reveal {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+    }
+
+    /* Executive Summary improvements */
+    #executive-summary {
+      padding-top: 30px !important;
+      padding-bottom: 30px !important;
+    }
+
+    .executive-metrics {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+    }
+
+    .executive-layout {
+      grid-template-columns: 1fr !important;
+      gap: 18px !important;
+    }
+
+    .exec-card {
+      padding: 12px !important;
+      min-height: auto;
+    }
+
+    .exec-num {
+      font-size: clamp(16px, 3vw, 24px) !important;
+    }
+
+    .exec-label {
+      font-size: 8px !important;
+    }
+
+    /* Mission section */
+    #mission {
+      gap: 20px !important;
+      padding-top: 30px !important;
+    }
+
+    .mission-grid {
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+
+    .mission-card {
+      padding: 12px !important;
+    }
+
+    /* Timeline section */
+    #timeline {
+      padding-top: 30px !important;
+    }
+
+    .timeline-track {
+      padding-left: 20px;
+      margin-top: 40px;
+    }
+
+    .timeline-node {
+      grid-template-columns: 50px 1fr;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .node-dot {
+      width: 10px;
+      height: 10px;
+    }
+
+    .node-company {
+      font-size: clamp(14px, 2vw, 18px);
+    }
+
+    .node-role {
+      font-size: 10px;
+    }
+
+    /* Projects section */
+    #projects {
+      padding-top: 30px !important;
+    }
+
+    .projects-grid {
+      grid-template-columns: 1fr !important;
+      gap: 12px;
+    }
+
+    .project-card {
+      padding: 16px !important;
+    }
+
+    /* Skills section */
+    #skills {
+      padding-top: 30px !important;
+    }
+
+    .skills-layout {
+      grid-template-columns: 1fr !important;
+      gap: 20px !important;
+    }
+
+    .tools-grid {
+      grid-template-columns: 1fr !important;
+      gap: 10px;
+    }
+
+    .tool-chip {
+      padding: 10px 12px;
+      font-size: 10px;
+    }
+
+    /* Metrics section */
+    #metrics {
+      padding-top: 30px !important;
+    }
+
+    .metrics-dashboard {
+      grid-template-columns: 1fr !important;
+      gap: 12px;
+    }
+
+    .metrics-row2 {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Contact section */
+    #contact {
+      min-height: 60vh;
+      padding-top: 40px !important;
+    }
+
+    .contact-headline {
+      font-size: clamp(28px, 6vw, 48px);
+    }
+
+    .cta-buttons {
+      gap: 8px;
+    }
+
+    .btn-primary, .btn-ghost {
+      padding: 12px 16px;
+      font-size: 10px;
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (max-width: 480px) {
+
+    .profile-status-dot {
+      width: 3px;
+      height: 3px;
+    }
+
+    .command-header-content {
+      max-width: 100%;
+      gap: 2px;
+      margin: 0;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .hero-name {
+      font-size: clamp(28px, 7vw, 50px);
+      line-height: 0.8;
+      margin-bottom: 0px;
+      letter-spacing: -0.02em;
+      font-weight: 900;
+      margin-top: 8px;
+    }
+
+    .hero-name span {
+      display: inline;
+      margin-right: 0px;
+    }
+
+    .hero-name em {
+      display: inline;
+      margin-left: 0;
+      -webkit-text-stroke: 0.3px rgba(0,200,255,0.25);
+      font-style: normal;
+    }
+
+    .hero-title {
+      font-size: 9px;
+      margin-top: 2px;
+      margin-bottom: 0;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* Section 2: Summary */
+    .command-header-content > div:nth-child(2) {
+      font-size: 10px;
+      line-height: 1.3;
+      max-width: 100%;
+      margin-bottom: 0;
+      margin-top: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      text-align: left;
+    }
+
+    #rotating-titles {
+      display: none !important;
+    }
+
+    /* Section 3: Buttons row */
+    #command-header > div:nth-child(2) {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px !important;
+      order: 3;
+    }
+
+    .btn-primary, .btn-ghost {
+      padding: 8px 10px;
+      font-size: 7px;
+      letter-spacing: 0.07em;
+      flex: 0 1 auto;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 2px;
+      transition: all 0.2s;
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      flex: 1 0 48%;
+      color: var(--void);
+      background: var(--cyan);
+      border-color: var(--cyan);
+      min-width: 50px;
+    }
+
+    .btn-ghost {
+      flex: 1 0 22%;
+      color: var(--text-secondary);
+      background: transparent;
+      min-width: 45px;
+    }
+
+    /* Section 4: Metrics */
+    .hero-stats {
+      margin-top: 12px !important;
+      gap: 8px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-flow: row;
+      order: 4;
+    }
+
+    .stat-block {
+      padding: 8px !important;
+      min-width: auto;
+      border-left: none !important;
+    }
+
+    .stat-num {
+      font-size: clamp(14px, 3vw, 20px);
+    }
+
+    .stat-label {
+      font-size: 7px;
+      letter-spacing: 0.05em;
+    }
+
+    #hero-decor {
+      display: none;
+    }
+
+    #node-map {
+      display: none;
+    }
+
+    /* Move current status below */
+    #command-header > div:last-of-type {
+      margin-top: 16px !important;
+      order: 5;
+      width: 100%;
+      margin-right: 0 !important;
+      margin-bottom: 0;
+      position: static !important;
+      right: auto !important;
+      bottom: auto !important;
+      pointer-events: auto !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    #command-header {
+      padding: 22px clamp(8px, 3vw, 28px) !important;
+    }
+
+    .hud-line {
+      margin-bottom: 8px;
+      font-size: 7px;
+      letter-spacing: 0.1em;
+    }
+
+    .hero-profile-container {
+      margin-bottom: 10px;
+    }
+
+    .profile-frame {
+      width: 85px;
+      height: 110px;
+      border-radius: 3px;
+    }
+
+    .hero-name {
+      font-size: clamp(24px, 5.5vw, 40px);
+      margin-bottom: -1px;
+      margin-top: 6px;
+    }
+
+    .hero-title {
+      font-size: 8px;
+      margin-top: 1px;
+      margin-bottom: 0;
+    }
+
+    .command-header-content > div:nth-child(2) {
+      font-size: 9px;
+      line-height: 1.25;
+      margin-top: 8px;
+    }
+
+    #command-header > div:nth-child(2) {
+      gap: 5px;
+      margin-top: 8px !important;
+    }
+
+    .btn-primary, .btn-ghost {
+      padding: 7px 8px;
+      font-size: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-primary {
+      flex: 1 0 40%;
+    }
+
+    .btn-ghost {
+      flex: 1 0 25%;
+    }
+
+    .hero-stats {
+      margin-top: 10px !important;
+      gap: 6px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .stat-block {
+      padding: 6px !important;
+    }
+
+    .stat-num {
+      font-size: clamp(12px, 2.5vw, 16px);
+    }
+
+    .stat-label {
+      font-size: 6px;
+    }
+
+    .scroll-hint {
+      bottom: 10px;
+    }
+
+    #command-header > div:last-of-type {
+      margin-top: 12px !important;
+    }
+  }
+
+  /* Scroll to Top Button */
+  #scroll-to-top {
+    position: fixed;
+    bottom: 40px;
+    left: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(0, 200, 255, 0.2), rgba(255, 0, 255, 0.1));
+    border: 1px solid rgba(0, 200, 255, 0.4);
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 400;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(0, 200, 255, 0.2);
+  }
+
+  #scroll-to-top:hover {
+    background: linear-gradient(135deg, rgba(0, 200, 255, 0.4), rgba(255, 0, 255, 0.2));
+    box-shadow: 0 0 30px rgba(0, 200, 255, 0.3);
+    transform: scale(1.1);
+  }
+
+  #scroll-to-top.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ═══════════════════════════ GANTT CHART TIMELINE ═══════════════════════════ */
+  .gantt-container {
+    margin-top: 50px;
+    margin-bottom: 60px;
+    background: linear-gradient(135deg, rgba(8,15,30,0.9), rgba(5,13,24,0.7));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 30px 20px;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .gantt-wrapper {
+    display: flex;
+    gap: 0;
+    position: relative;
+    min-width: 1100px;
+  }
+
+  .gantt-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 200px;
+    padding-right: 20px;
+    padding-top: 28px;
+    border-right: 2px solid var(--cyan-dim);
+  }
+
+  .gantt-label-item {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    padding: 0 10px;
+    border-bottom: 1px solid rgba(0,200,255,0.1);
+  }
+
+  .gantt-label-category {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+
+  .gantt-label-title {
+    font-size: 11px;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .gantt-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    flex: 1;
+    position: relative;
+  }
+
+  .gantt-axis {
+    height: 28px;
+    position: relative;
+    border-bottom: 1px solid rgba(0,200,255,0.18);
+  }
+
+  .gantt-bar-row {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    border-bottom: 1px solid rgba(0,200,255,0.1);
+    background: linear-gradient(90deg, transparent, rgba(0,200,255,0.02), transparent);
+  }
+
+  .gantt-bar {
+    height: 32px;
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: white;
+    overflow: hidden;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* Education bars - Cyan shades */
+  .gantt-bar.education {
+    background: linear-gradient(135deg, #00c8ff, #0098cc);
+    box-shadow: 0 0 20px rgba(0,200,255,0.3), inset 0 0 10px rgba(255,255,255,0.1);
+  }
+
+  .gantt-bar.education:hover {
+    box-shadow: 0 0 30px rgba(0,200,255,0.5), inset 0 0 15px rgba(255,255,255,0.2);
+    transform: translateY(-3px) scaleX(1.02);
+  }
+
+  /* Career bars - Magenta shades */
+  .gantt-bar.career {
+    background: linear-gradient(135deg, #ff00ff, #cc00ff);
+    box-shadow: 0 0 20px rgba(255,0,255,0.3), inset 0 0 10px rgba(255,255,255,0.1);
+  }
+
+  .gantt-bar.career:hover {
+    box-shadow: 0 0 30px rgba(255,0,255,0.5), inset 0 0 15px rgba(255,255,255,0.2);
+    transform: translateY(-3px) scaleX(1.02);
+  }
+
+  .gantt-bar-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 8px;
+    font-size: 9px;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  }
+
+  .gantt-tooltip {
+    position: absolute;
+    background: linear-gradient(135deg, rgba(8,15,30,0.98), rgba(5,13,24,0.95));
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    z-index: 100;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    pointer-events: none;
+    box-shadow: 0 0 20px rgba(0,200,255,0.2);
+  }
+
+  .gantt-bar:hover ~ .gantt-tooltip,
+  .gantt-tooltip:hover {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .gantt-bar:hover .gantt-tooltip {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .gantt-year-marker {
+    position: absolute;
+    top: 0;
+    bottom: -480px;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--cyan-dim), transparent);
+    pointer-events: none;
+  }
+
+  .gantt-year-label {
+    position: absolute;
+    top: 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .gantt-legend {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .gantt-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+  }
+
+  .gantt-legend-box {
+    width: 20px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  .gantt-legend-box.education {
+    background: linear-gradient(135deg, #00c8ff, #0098cc);
+    box-shadow: 0 0 10px rgba(0,200,255,0.3);
+  }
+
+  .gantt-legend-box.career {
+    background: linear-gradient(135deg, #ff00ff, #cc00ff);
+    box-shadow: 0 0 10px rgba(255,0,255,0.3);
+  }
+
+  @media (max-width: 768px) {
+    .gantt-container {
+      padding: 20px 12px;
+      margin-bottom: 40px;
+    }
+
+    .gantt-wrapper {
+      min-width: 960px;
+    }
+
+    .gantt-labels {
+      min-width: 170px;
+      padding-right: 12px;
+    }
+
+    .gantt-label-item {
+      height: 50px;
+      font-size: 9px;
+    }
+
+    .gantt-label-category {
+      font-size: 8px;
+    }
+
+    .gantt-label-title {
+      font-size: 9px;
+    }
+
+    .gantt-bar-row {
+      height: 50px;
+    }
+
+    .gantt-bar {
+      height: 26px;
+      font-size: 8px;
+    }
+
+    .gantt-bar-label {
+      font-size: 8px;
+      padding: 0 4px;
+    }
+
+    .gantt-year-label {
+      font-size: 8px;
+      top: -20px;
+    }
+
+    .gantt-legend {
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+    }
+
+    .gantt-legend-item {
+      font-size: 9px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .gantt-container {
+      padding: 16px 8px;
+      margin-top: 30px;
+      margin-bottom: 30px;
+    }
+
+    .gantt-wrapper {
+      min-width: 900px;
+    }
+
+    .gantt-labels {
+      min-width: 150px;
+      padding-right: 8px;
+    }
+
+    .gantt-label-item {
+      height: 45px;
+      font-size: 8px;
+      padding: 0 6px;
+    }
+
+    .gantt-label-category {
+      font-size: 7px;
+    }
+
+    .gantt-label-title {
+      font-size: 8px;
+    }
+
+    .gantt-bar-row {
+      height: 45px;
+    }
+
+    .gantt-bar {
+      height: 22px;
+      font-size: 7px;
+    }
+
+    .gantt-bar-label {
+      font-size: 7px;
+      padding: 0 3px;
+    }
+
+    .gantt-year-label {
+      font-size: 7px;
+    }
+
+    .gantt-legend {
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+
+    .gantt-legend-item {
+      font-size: 8px;
+    }
+
+    .gantt-legend-box {
+      width: 16px;
+      height: 10px;
+    }
+  }
+
+    #scroll-to-top {
+      width: 36px;
+      height: 36px;
+      bottom: 30px;
+      left: 12px;
+      font-size: 14px;
+    }
+  }
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script>
+// ─── SCROLL TO TOP BUTTON ───
+const scrollToTopBtn = document.getElementById('scroll-to-top');
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 300) {
+    scrollToTopBtn.classList.add('show');
+  } else {
+    scrollToTopBtn.classList.remove('show');
+  }
+});
+
+scrollToTopBtn.addEventListener('click', () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+});
+
 // ─── PDF GENERATION FUNCTION ───
 function generateResumePDF() {
   const { jsPDF } = window.jspdf;
@@ -1418,7 +2419,7 @@ function generateResumePDF() {
   checkPageBreak(25);
 
   const summary = `Project Coordinator in Project Management Office (PMO) with 6+ years of IT delivery and operations experience. Proven expertise in end-to-end project execution, delivery tracking, reporting, and stakeholder management. Strong background in managing multi-module projects, metrics, risk & issue governance, and process documentation. Skilled in client interaction, offshore coordination, and transformation initiatives across FinTech and internal operations. Known for building high-visibility dashboards, Excel-based automation tools, and process optimization frameworks that drive measurable business impact.`;
-  
+
   doc.setFontSize(10);
   doc.setFont('Courier', 'normal');
   const summaryLines = doc.splitTextToSize(summary, contentWidth);
@@ -1519,11 +2520,11 @@ function generateResumePDF() {
     addText(project.title, 11, true);
     addText(project.org, 9);
     yPosition += 2;
-    
+
     project.details.forEach(detail => {
       addText(detail, 9);
     });
-    
+
     doc.setFontSize(9);
     doc.setFont('Courier', 'normal');
     doc.setTextColor(100, 100, 100);
@@ -1658,10 +2659,10 @@ function generateResumePDF() {
   doc.setFontSize(8);
   doc.setTextColor(150, 150, 150);
   const totalPages = doc.internal.getNumberOfPages();
-  
+
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
-    doc.text('Generated: ' + new Date().toLocaleDateString() + ' | Page ' + i + ' of ' + totalPages, 
+    doc.text('Generated: ' + new Date().toLocaleDateString() + ' | Page ' + i + ' of ' + totalPages,
              margin, pageHeight - 6);
   }
 
@@ -1671,6 +2672,9 @@ function generateResumePDF() {
 </script>
 </head>
 <body>
+
+<!-- ─── SCROLL TO TOP BUTTON ──────────────────────────── -->
+<div id="scroll-to-top" title="Back to top">↑</div>
 
 <!-- ─── CUSTOM CURSOR ──────────────────────────── -->
 <div id="cursor"></div>
@@ -1716,29 +2720,49 @@ function generateResumePDF() {
   <section id="command-header">
     <div class="hud-line">// PM-AKS-001 ▸ TECHNICAL PROJECT MANAGER ▸ CHANDIGARH, INDIA</div>
 
-    <!-- Premium animated headline -->
-    <div style="display:flex;flex-direction:column;gap:8px;max-width:980px;">
-      <h1 class="hero-name" id="hero-name">
-        <span>AKSHIT</span>
-        <em>ANAND</em>
-      </h1>
+    <!-- Premium animated headline with profile image -->
+    <div style="display:grid;grid-template-columns:1fr auto;gap:60px;align-items:center;width:100%;">
 
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;">
-        <div class="hero-title" id="primary-title">Technical Project Manager</div>
-        <div style="font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:0.12em;font-size:14px;max-width:760px;">Result-oriented Technical Project Manager with <strong style="color:var(--cyan)">6+</strong> years of experience driving enterprise transformation programs, ITSM governance, infrastructure resiliency initiatives, automation projects, and cross-functional delivery operations across fintech environments.</div>
+      <!-- Left: Text Content -->
+      <div class="command-header-content">
+        <h1 class="hero-name" id="hero-name">
+          <span>AKSHIT</span>
+          <em>ANAND</em>
+        </h1>
 
-        <div id="rotating-titles" style="margin-top:10px;font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">
-          <span style="color:var(--cyan);margin-right:10px">▸</span>
-          <span id="rotator">Delivery Transformation Lead</span>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;">
+          <div class="hero-title" id="primary-title">Technical Project Manager</div>
+          <div style="font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:0.12em;font-size:14px;max-width:560px;">Result-oriented Technical Project Manager with <strong style="color:var(--cyan)">6+</strong> years of experience driving enterprise transformation programs, ITSM governance, infrastructure resiliency initiatives, automation projects, and cross-functional delivery operations across fintech environments.</div>
+
+          <div id="rotating-titles" style="margin-top:10px;font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">
+            <span style="color:var(--cyan);margin-right:10px">▸</span>
+            <span id="rotator">Delivery Transformation Lead</span>
+          </div>
         </div>
       </div>
 
-      <!-- CTA buttons -->
-      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;">
-        <a class="btn-primary" href="#enterprise-projects">View Projects</a>
-        <button class="btn-ghost" onclick="generateResumePDF()" style="font-family: var(--font-display); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; padding: 16px 36px; border: 1px solid var(--border); color: var(--text-secondary); background: transparent; border-radius: 3px; cursor: pointer; transition: all 0.3s;">Download Resume</button>
-        <a class="btn-ghost" href="#contact">Contact Me</a>
+      <!-- Right: Profile Image -->
+      <div class="hero-profile-container">
+        <div class="profile-frame">
+          <img src="profile.png" alt="Akshit Anand - Project Manager" class="profile-image" loading="lazy">
+          <div class="profile-accent-corner tl"></div>
+          <div class="profile-accent-corner tr"></div>
+          <div class="profile-accent-corner bl"></div>
+          <div class="profile-accent-corner br"></div>
+          <div class="profile-status-badge">
+            <div class="profile-status-dot"></div>
+            AVAILABLE
+          </div>
+        </div>
       </div>
+
+    </div>
+
+    <!-- CTA buttons - separate row -->
+    <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:nowrap;width:100%;align-items:center;justify-content:flex-start;">
+      <a class="btn-primary" href="#enterprise-projects">View Projects</a>
+      <button class="btn-ghost" onclick="generateResumePDF()" style="font-family: var(--font-display); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; padding: 16px 36px; border: 1px solid var(--border); color: var(--text-secondary); background: transparent; border-radius: 3px; cursor: pointer; transition: all 0.3s;">Download Resume</button>
+      <a class="btn-ghost" href="#contact">Contact Me</a>
     </div>
 
     <!-- Hero metrics: enterprise-style -->
@@ -1808,17 +2832,6 @@ function generateResumePDF() {
       <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:0.15em">SCROLL TO ENGAGE</span>
       <div class="scroll-arrow"></div>
     </div>
-
-    <!-- Floating accent status box -->
-    <div style="position:absolute;bottom:80px;right:60px;background:linear-gradient(135deg,rgba(255,0,255,0.06),rgba(0,200,255,0.04));border:1px solid var(--magenta-dim);padding:18px 24px;border-radius:8px;max-width:280px;font-size:12px;color:var(--text-secondary);line-height:1.6;z-index:5;pointer-events:none;">
-      <div style="font-family:var(--font-mono);color:var(--magenta);font-size:11px;letter-spacing:0.1em;margin-bottom:8px;">━━ CURRENT STATUS ━━</div>
-      <div style="margin-bottom:10px;"><span style="color:var(--magenta);font-weight:600">PM Mode:</span> Active</div>
-      <div style="margin-bottom:10px;"><span style="color:var(--cyan);font-weight:600">Focus:</span> Delivery Excellence</div>
-      <div style="display:flex;gap:6px;margin-top:12px;">
-        <div style="width:8px;height:8px;background:var(--magenta);border-radius:50%;box-shadow:0 0 12px var(--magenta);animation:pulse-indicator 2s ease-in-out infinite;"></div>
-        <span style="font-size:10px;color:var(--magenta);letter-spacing:0.08em;">OPERATIONAL</span>
-      </div>
-    </div>
   </section>
   <!-- ══════════ EXECUTIVE SUMMARY ══════════ -->
   <section id="executive-summary" class="reveal" style="padding-top:60px;">
@@ -1826,7 +2839,7 @@ function generateResumePDF() {
     <h2 class="sec-title">Leadership <span style="color:var(--cyan)">Overview</span></h2>
     <p class="sec-desc" style="margin-bottom:24px;">Technical Project Manager with expertise in enterprise transformation programs, ITSM governance, operational excellence, and infrastructure modernization initiatives. Experienced in leading cross-functional teams, managing large-scale migrations, driving automation programs, and coordinating critical production operations across global fintech environments.</p>
 
-    <div style="display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:start;">
+    <div class="executive-layout" style="display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:start;">
       <!-- Executive Card -->
       <div class="glass" style="padding:28px;">
         <div class="glass-corner tl"></div><div class="glass-corner tr"></div>
@@ -1855,23 +2868,23 @@ function generateResumePDF() {
 
       <!-- Metrics column -->
       <div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div class="glass metric-card reveal" style="padding:18px;">
+        <div class="executive-metrics" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="glass metric-card exec-card reveal" style="padding:18px;">
             <div class="glass-corner tl"></div><div class="glass-corner br"></div>
             <span class="big-num" data-count="6">6<span class="big-unit">+</span></span>
             <span class="big-label">Years Experience</span>
           </div>
-          <div class="glass metric-card reveal" style="padding:18px;">
+          <div class="glass metric-card exec-card reveal" style="padding:18px;">
             <div class="glass-corner tl"></div><div class="glass-corner br"></div>
             <span class="big-num" data-count="12">12<span class="big-unit">+</span></span>
             <span class="big-label">Team Leadership (members)</span>
           </div>
-          <div class="glass metric-card reveal" style="padding:18px;">
+          <div class="glass metric-card exec-card reveal" style="padding:18px;">
             <div class="glass-corner tl"></div><div class="glass-corner br"></div>
             <span class="big-num" data-count="3">3<span class="big-unit">+</span></span>
             <span class="big-label">Regions Coordinated</span>
           </div>
-          <div class="glass metric-card reveal" style="padding:18px;">
+          <div class="glass metric-card exec-card reveal" style="padding:18px;">
             <div class="glass-corner tl"></div><div class="glass-corner br"></div>
             <span class="big-num" data-count="10">10<span class="big-unit">+</span></span>
             <span class="big-label">Enterprise Programs Delivered</span>
@@ -2204,6 +3217,130 @@ function generateResumePDF() {
     <h2 class="sec-title reveal reveal-delay-1">Career <span style="color:var(--cyan)">Timeline</span></h2>
     <p class="sec-desc reveal reveal-delay-2">6+ years of escalating impact across IT delivery, FinTech, PMO operations, and process automation.</p>
 
+    <!-- Gantt Chart Visualization -->
+    <div class="gantt-container reveal reveal-delay-3">
+      <div class="gantt-wrapper">
+        <!-- Labels -->
+        <div class="gantt-labels">
+          <!-- Education -->
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">EDUCATION</div><div class="gantt-label-title">10th Grade (ICSE)</div></div>
+          </div>
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">EDUCATION</div><div class="gantt-label-title">12th Board (CBSE)</div></div>
+          </div>
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">EDUCATION</div><div class="gantt-label-title">B.Tech CSE</div></div>
+          </div>
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">EDUCATION</div><div class="gantt-label-title">MBA (IT)</div></div>
+          </div>
+          <!-- Career -->
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">CAREER</div><div class="gantt-label-title">Basware</div></div>
+          </div>
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">CAREER</div><div class="gantt-label-title">Gemini - BA</div></div>
+          </div>
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">CAREER</div><div class="gantt-label-title">Gemini - Sr. BA</div></div>
+          </div>
+          <div class="gantt-label-item">
+            <div><div class="gantt-label-category">CAREER</div><div class="gantt-label-title">Gemini - TPM</div></div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="gantt-chart">
+          <div class="gantt-axis" aria-hidden="true">
+            <div class="gantt-year-marker" style="left: 0%;"><div class="gantt-year-label">2012</div></div>
+            <div class="gantt-year-marker" style="left: 7.14%;"><div class="gantt-year-label">2013</div></div>
+            <div class="gantt-year-marker" style="left: 14.29%;"><div class="gantt-year-label">2014</div></div>
+            <div class="gantt-year-marker" style="left: 21.43%;"><div class="gantt-year-label">2015</div></div>
+            <div class="gantt-year-marker" style="left: 28.57%;"><div class="gantt-year-label">2016</div></div>
+            <div class="gantt-year-marker" style="left: 35.71%;"><div class="gantt-year-label">2017</div></div>
+            <div class="gantt-year-marker" style="left: 42.86%;"><div class="gantt-year-label">2018</div></div>
+            <div class="gantt-year-marker" style="left: 50%;"><div class="gantt-year-label">2019</div></div>
+            <div class="gantt-year-marker" style="left: 57.14%;"><div class="gantt-year-label">2020</div></div>
+            <div class="gantt-year-marker" style="left: 64.29%;"><div class="gantt-year-label">2021</div></div>
+            <div class="gantt-year-marker" style="left: 71.43%;"><div class="gantt-year-label">2022</div></div>
+            <div class="gantt-year-marker" style="left: 78.57%;"><div class="gantt-year-label">2023</div></div>
+            <div class="gantt-year-marker" style="left: 85.71%;"><div class="gantt-year-label">2024</div></div>
+            <div class="gantt-year-marker" style="left: 92.86%;"><div class="gantt-year-label">2025</div></div>
+            <div class="gantt-year-marker" style="left: 100%;"><div class="gantt-year-label">2026</div></div>
+          </div>
+
+          <!-- 10th Grade 2012-2013 -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar education" style="margin-left: 0%; width: 7.14%;" title="ICSE Board 10th Grade (2012-2013) - 86.4%">
+              <div class="gantt-bar-label">2012-13</div>
+            </div>
+          </div>
+
+          <!-- 12th Board 2014-2015 -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar education" style="margin-left: 14.29%; width: 7.14%;" title="CBSE Board 12th Grade (2014-2015) - 95% | JEE Mains AIR 26917">
+              <div class="gantt-bar-label">2014-15</div>
+            </div>
+          </div>
+
+          <!-- B.Tech 2015-2019 -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar education" style="margin-left: 21.43%; width: 28.57%;" title="B.Tech CSE - U.I.E.T. Panjab University Chandigarh (2015-2019)">
+              <div class="gantt-bar-label">2015-19</div>
+            </div>
+          </div>
+
+          <!-- MBA 2020-2022 -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar education" style="margin-left: 57.14%; width: 14.29%;" title="MBA (IT) - Amity University | 8.6 CGPA (2020-2022)">
+              <div class="gantt-bar-label">20-22</div>
+            </div>
+          </div>
+
+          <!-- Basware 2019-2021 -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar career" style="margin-left: 50%; width: 14.29%;" title="Basware - Associate Consultant (2019-2021)">
+              <div class="gantt-bar-label">19-21</div>
+            </div>
+          </div>
+
+          <!-- Gemini BA 2021-2023 -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar career" style="margin-left: 64.29%; width: 14.29%;" title="Gemini Solutions - Business Analyst (2021-2023)">
+              <div class="gantt-bar-label">21-23</div>
+            </div>
+          </div>
+
+          <!-- Gemini Sr. BA 2023-2025 -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar career" style="margin-left: 78.57%; width: 14.29%;" title="Gemini Solutions - Sr. Business Analyst (2023-2025)">
+              <div class="gantt-bar-label">23-25</div>
+            </div>
+          </div>
+
+          <!-- Gemini TPM 2025-Present -->
+          <div class="gantt-bar-row">
+            <div class="gantt-bar career" style="margin-left: 92.86%; width: 7.14%;" title="Gemini Solutions - Technical Project Manager (2025-Present)">
+              <div class="gantt-bar-label">25-Now</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="gantt-legend">
+        <div class="gantt-legend-item">
+          <div class="gantt-legend-box education"></div>
+          <span>EDUCATION</span>
+        </div>
+        <div class="gantt-legend-item">
+          <div class="gantt-legend-box career"></div>
+          <span>CAREER</span>
+        </div>
+      </div>
+    </div>
+
     <div class="timeline-track" id="timeline-track">
       <div class="timeline-progress" id="timeline-progress"></div>
 
@@ -2279,213 +3416,172 @@ function generateResumePDF() {
 
   <!-- ══════════ SKILLS DASHBOARD ══════════ -->
   <!-- ══════════ SKILLS & TECHNOLOGY ECOSYSTEM (NEW) ══════════ -->
-  <section id="ecosystem" class="reveal">
-    <div class="sec-tag">Skills Ecosystem</div>
-    <h2 class="sec-title">Skills & Technology <span style="color:var(--cyan)">Ecosystem</span></h2>
-    <p class="sec-desc">Categorized technical and leadership skills powering enterprise delivery, governance, automation, monitoring, and reporting.</p>
+    <section id="ecosystem" class="reveal">
+    <div class="sec-tag">Operational Skills</div>
+    <h2 class="sec-title">Operational <span style="color:var(--cyan)">Skills</span></h2>
+    <p class="sec-desc">Focused delivery capabilities, PM tools, automation platforms, language familiarity, and ITSM skills.</p>
 
     <div class="ecos-grid">
       <div class="glass ecos-card highlight-magenta">
-        <div class="ecos-header"><div class="ecos-title" style="color:var(--magenta)">Project Management</div><div class="ecos-desc">Leadership & governance</div></div>
+        <div class="ecos-header"><div class="ecos-title" style="color:var(--magenta)">Project Scope</div><div class="ecos-desc">Delivery domains</div></div>
         <div class="skill-list">
-          <div class="skill-chip">Project Chartering</div>
-          <div class="skill-chip">Stakeholder Management</div>
-          <div class="skill-chip">RAID</div>
-          <div class="skill-chip">RACI</div>
-          <div class="skill-chip">Team Leadership</div>
-        </div>
-        <div class="eco-progress">
-          <div class="eco-row"><div class="ecos-desc">Programme Delivery</div><div class="eco-score">92</div></div>
-          <div class="eco-bar"><div class="eco-fill" data-level="92"></div></div>
+          <div class="skill-chip">Website Development</div>
+          <div class="skill-chip">Android Development (SDLC)</div>
+          <div class="skill-chip">Agile Project Management</div>
+          <div class="skill-chip">Migration Activities</div>
+          <div class="skill-chip">Risk Management</div>
+          <div class="skill-chip">Resiliency Initiatives</div>
+          <div class="skill-chip">Automation Onboardings</div>
+          <div class="skill-chip">Monitoring & Operations</div>
+          <div class="skill-chip">Tracking of Firmwide Projects</div>
         </div>
       </div>
 
       <div class="glass ecos-card">
-        <div class="ecos-header"><div class="ecos-title">ITSM & Governance</div><div class="ecos-desc">Service Management</div></div>
+        <div class="ecos-header"><div class="ecos-title">Project Management</div><div class="ecos-desc">Planning platforms</div></div>
         <div class="skill-list">
-          <div class="skill-chip">ServiceNow</div>
-          <div class="skill-chip">Incident Management</div>
-          <div class="skill-chip">Problem Management</div>
-          <div class="skill-chip">Change Governance</div>
-          <div class="skill-chip">ITSM Maturity</div>
-        </div>
-        <div class="eco-progress">
-          <div class="eco-row"><div class="ecos-desc">Governance</div><div class="eco-score">88</div></div>
-          <div class="eco-bar"><div class="eco-fill" data-level="88"></div></div>
+          <div class="skill-chip">JIRA</div>
+          <div class="skill-chip">Asana</div>
+          <div class="skill-chip">Trello</div>
+          <div class="skill-chip">MS Excel</div>
+          <div class="skill-chip">User Stories</div>
+          <div class="skill-chip">Kanban Board</div>
+          <div class="skill-chip">Confluence</div>
+          <div class="skill-chip">Notion</div>
         </div>
       </div>
 
       <div class="glass ecos-card">
-        <div class="ecos-header"><div class="ecos-title">Agile & Scrum</div><div class="ecos-desc">Delivery Frameworks</div></div>
+        <div class="ecos-header"><div class="ecos-title">Tech Tools</div><div class="ecos-desc">Build assistance</div></div>
         <div class="skill-list">
-          <div class="skill-chip">Agile</div>
-          <div class="skill-chip">Scrum</div>
-          <div class="skill-chip">Jira</div>
-          <div class="skill-chip">Sprint Planning</div>
-          <div class="skill-chip">Retrospectives</div>
-        </div>
-        <div class="eco-progress">
-          <div class="eco-row"><div class="ecos-desc">Agile Maturity</div><div class="eco-score">93</div></div>
-          <div class="eco-bar"><div class="eco-fill" data-level="93"></div></div>
+          <div class="skill-chip">VS Code</div>
+          <div class="skill-chip">Github</div>
+          <div class="skill-chip">Copilot</div>
+          <div class="skill-chip">Codex</div>
+          <div class="skill-chip">Claude</div>
+          <div class="skill-chip">OpenClaw</div>
         </div>
       </div>
 
       <div class="glass ecos-card highlight-magenta">
-        <div class="ecos-header"><div class="ecos-title" style="color:var(--magenta)">Automation</div><div class="ecos-desc">Process & tooling</div></div>
+        <div class="ecos-header"><div class="ecos-title" style="color:var(--magenta)">Business Automations</div><div class="ecos-desc">Workflow systems</div></div>
         <div class="skill-list">
-          <div class="skill-chip">N8N</div>
-          <div class="skill-chip">Excel Automation</div>
-          <div class="skill-chip">Jenkins</div>
+          <div class="skill-chip">N8n Automations</div>
+          <div class="skill-chip">Workflow Automation (Teams, Slack, Power Automate, SNOW)</div>
+          <div class="skill-chip">Make io</div>
+        </div>
+      </div>
+
+      <div class="glass ecos-card">
+        <div class="ecos-header"><div class="ecos-title">Language Familiarity</div><div class="ecos-desc">Technical literacy</div></div>
+        <div class="skill-list">
+          <div class="skill-chip">HTML</div>
+          <div class="skill-chip">CSS</div>
+          <div class="skill-chip">Javascript</div>
+          <div class="skill-chip">JSON</div>
+          <div class="skill-chip">SQL</div>
           <div class="skill-chip">Python</div>
-          <div class="skill-chip">Workflow Auto.</div>
-        </div>
-        <div class="eco-progress">
-          <div class="eco-row"><div class="ecos-desc">Automation Impact</div><div class="eco-score">90</div></div>
-          <div class="eco-bar"><div class="eco-fill" data-level="90"></div></div>
         </div>
       </div>
 
       <div class="glass ecos-card">
-        <div class="ecos-header"><div class="ecos-title">Monitoring & Infrastructure</div><div class="ecos-desc">Observability & ops</div></div>
+        <div class="ecos-header"><div class="ecos-title">ITSM</div><div class="ecos-desc">Service governance</div></div>
         <div class="skill-list">
-          <div class="skill-chip">Splunk</div>
-          <div class="skill-chip">Datadog</div>
-          <div class="skill-chip">Okta</div>
-          <div class="skill-chip">AWS</div>
-          <div class="skill-chip">SRE Practices</div>
-        </div>
-        <div class="eco-progress">
-          <div class="eco-row"><div class="ecos-desc">Resiliency</div><div class="eco-score">89</div></div>
-          <div class="eco-bar"><div class="eco-fill" data-level="89"></div></div>
+          <div class="skill-chip">Incident & Problem Management</div>
+          <div class="skill-chip">ServiceNow</div>
+          <div class="skill-chip">Reporting & Dashboards</div>
+          <div class="skill-chip">Change Management</div>
+          <div class="skill-chip">CMDB</div>
         </div>
       </div>
-
-      <div class="glass ecos-card">
-        <div class="ecos-header"><div class="ecos-title">Reporting & Analytics</div><div class="ecos-desc">Dashboards & insights</div></div>
-        <div class="skill-list">
-          <div class="skill-chip">Power Reporting</div>
-          <div class="skill-chip">Excel Automation</div>
-          <div class="skill-chip">Splunk Queries</div>
-          <div class="skill-chip">Pivot Dashboards</div>
-          <div class="skill-chip">KPI Design</div>
-        </div>
-        <div class="eco-progress">
-          <div class="eco-row"><div class="ecos-desc">Reporting Rigor</div><div class="eco-score">91</div></div>
-          <div class="eco-bar"><div class="eco-fill" data-level="91"></div></div>
-        </div>
-      </div>
-
-      <div class="glass ecos-card">
-        <div class="ecos-header"><div class="ecos-title">Collaboration & Tools</div><div class="ecos-desc">Stakeholder Platforms</div></div>
-        <div class="skill-list">
-          <div class="skill-chip">Slack</div>
-          <div class="skill-chip">Confluence</div>
-          <div class="skill-chip">GitHub</div>
-          <div class="skill-chip">GitLab</div>
-          <div class="skill-chip">MS Teams</div>
-        </div>
-        <div class="eco-progress">
-          <div class="eco-row"><div class="ecos-desc">Collaboration</div><div class="eco-score">94</div></div>
-          <div class="eco-bar"><div class="eco-fill" data-level="94"></div></div>
-        </div>
-      </div>
-
     </div>
   </section>
-
   <section id="skills">
     <div class="sec-tag reveal">Systems Capability</div>
     <h2 class="sec-title reveal reveal-delay-1">Operating <span style="color:var(--cyan)">Stack</span></h2>
     <p class="sec-desc reveal reveal-delay-2">The skills, tools, and certifications powering every delivery — straight from the field.</p>
 
     <div style="display:grid;grid-template-columns:1fr;gap:40px;">
-      <!-- Left: PM Skills -->
+      <!-- Tool Arsenal & Skills Matrix -->
       <div>
-        <div class="skill-row reveal metrics-highlight">
-          <div class="skill-info">
-            <span class="skill-name">Project Delivery & Execution</span>
-            <span class="skill-pct">Expert</span>
+        <div class="skills-section-header reveal">Tool Arsenal & Skills Matrix</div>
+        <div class="tool-category-grid">
+          <div class="glass tool-category-card reveal highlight-magenta">
+            <div class="tool-category-title" style="color:var(--magenta)">Project Scope</div>
+            <div class="tools-grid">
+              <div class="tool-chip">Website Development</div>
+              <div class="tool-chip">Android Development (SDLC)</div>
+              <div class="tool-chip">Agile Project Management</div>
+              <div class="tool-chip">Migration Activities</div>
+              <div class="tool-chip">Risk Management</div>
+              <div class="tool-chip">Resiliency Initiatives</div>
+              <div class="tool-chip">Automation Onboardings</div>
+              <div class="tool-chip">Monitoring & Operations</div>
+              <div class="tool-chip">Tracking of Firmwide Projects</div>
+            </div>
           </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="97"></div></div>
-        </div>
-        <div class="skill-row reveal reveal-delay-1">
-          <div class="skill-info">
-            <span class="skill-name">Project Planning, Tracking & Reporting</span>
-            <span class="skill-pct">Expert</span>
+
+          <div class="glass tool-category-card reveal reveal-delay-1">
+            <div class="tool-category-title">Project Management</div>
+            <div class="tools-grid">
+              <div class="tool-chip">JIRA</div>
+              <div class="tool-chip">Asana</div>
+              <div class="tool-chip">Trello</div>
+              <div class="tool-chip">MS Excel</div>
+              <div class="tool-chip">User Stories</div>
+              <div class="tool-chip">Kanban Board</div>
+              <div class="tool-chip">Confluence</div>
+              <div class="tool-chip">Notion</div>
+            </div>
           </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="96"></div></div>
-        </div>
-        <div class="skill-row reveal reveal-delay-2">
-          <div class="skill-info">
-            <span class="skill-name">Risk, Issue & Escalation Management</span>
-            <span class="skill-pct">Advanced</span>
+
+          <div class="glass tool-category-card reveal reveal-delay-2">
+            <div class="tool-category-title">Tech Tools</div>
+            <div class="tools-grid">
+              <div class="tool-chip">VS Code</div>
+              <div class="tool-chip">Github</div>
+              <div class="tool-chip">Copilot</div>
+              <div class="tool-chip">Codex</div>
+              <div class="tool-chip">Claude</div>
+              <div class="tool-chip">OpenClaw</div>
+            </div>
           </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="92"></div></div>
-        </div>
-        <div class="skill-row reveal reveal-delay-3">
-          <div class="skill-info">
-            <span class="skill-name">Stakeholder & Client Communication</span>
-            <span class="skill-pct">Advanced</span>
+
+          <div class="glass tool-category-card reveal reveal-delay-3 highlight-magenta">
+            <div class="tool-category-title" style="color:var(--magenta)">Business Automations</div>
+            <div class="tools-grid">
+              <div class="tool-chip">N8n Automations</div>
+              <div class="tool-chip">Workflow Automation (Teams, Slack, Power Automate, SNOW)</div>
+              <div class="tool-chip">Make io</div>
+            </div>
           </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="91"></div></div>
-        </div>
-        <div class="skill-row reveal reveal-delay-4">
-          <div class="skill-info">
-            <span class="skill-name">Process Optimisation & Documentation</span>
-            <span class="skill-pct">Advanced</span>
+
+          <div class="glass tool-category-card reveal reveal-delay-1">
+            <div class="tool-category-title">Language Familiarity</div>
+            <div class="tools-grid">
+              <div class="tool-chip">HTML</div>
+              <div class="tool-chip">CSS</div>
+              <div class="tool-chip">Javascript</div>
+              <div class="tool-chip">JSON</div>
+              <div class="tool-chip">SQL</div>
+              <div class="tool-chip">Python</div>
+            </div>
           </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
-        </div>
-        <div class="skill-row reveal reveal-delay-1">
-          <div class="skill-info">
-            <span class="skill-name">Custom Trackers & Excel Automation</span>
-            <span class="skill-pct">Advanced</span>
+
+          <div class="glass tool-category-card reveal reveal-delay-2">
+            <div class="tool-category-title">ITSM</div>
+            <div class="tools-grid">
+              <div class="tool-chip">Incident & Problem Management</div>
+              <div class="tool-chip">ServiceNow</div>
+              <div class="tool-chip">Reporting & Dashboards</div>
+              <div class="tool-chip">Change Management</div>
+              <div class="tool-chip">CMDB</div>
+            </div>
           </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="93"></div></div>
-        </div>
-        <div class="skill-row reveal reveal-delay-2">
-          <div class="skill-info">
-            <span class="skill-name">Delivery Metrics, Dashboards & Governance</span>
-            <span class="skill-pct">Advanced</span>
-          </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="89"></div></div>
-        </div>
-        <div class="skill-row reveal reveal-delay-3">
-          <div class="skill-info">
-            <span class="skill-name">AI & Automation Tools Integration</span>
-            <span class="skill-pct">Proficient</span>
-          </div>
-          <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
         </div>
       </div>
 
-      <!-- Tool Arsenal -->
-      <div>
-        <div class="skills-section-header reveal">Tool Arsenal</div>
-        <div class="tools-grid">
-          <div class="tool-chip reveal">JIRA</div>
-          <div class="tool-chip reveal reveal-delay-1">ClickUp</div>
-          <div class="tool-chip reveal reveal-delay-2">Asana</div>
-          <div class="tool-chip reveal">MS Excel</div>
-          <div class="tool-chip reveal reveal-delay-1">SharePoint</div>
-          <div class="tool-chip reveal reveal-delay-2">Confluence</div>
-          <div class="tool-chip reveal">Claude (Dev)</div>
-          <div class="tool-chip reveal reveal-delay-1">Notion</div>
-          <div class="tool-chip reveal reveal-delay-2">NotebookLM</div>
-          <div class="tool-chip reveal">n8n</div>
-          <div class="tool-chip reveal reveal-delay-1">Genspark.ai</div>
-          <div class="tool-chip reveal reveal-delay-2">Julius.ai</div>
-          <div class="tool-chip reveal">Lucidchart</div>
-          <div class="tool-chip reveal reveal-delay-1">Miro</div>
-          <div class="tool-chip reveal reveal-delay-2">ServiceNow</div>
-          <div class="tool-chip reveal">Slack</div>
-          <div class="tool-chip reveal reveal-delay-1">MS Teams</div>
-          <div class="tool-chip reveal reveal-delay-2">Workflow Auto.</div>
-        </div>
-      </div>
-
-      <!-- Certifications Grid 2x2 -->
-      <div>
+      <!-- Certifications Grid 2x2 --><div>
         <div class="skills-section-header reveal" style="margin-bottom:24px;">Credentials & Certifications</div>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
           <div class="glass cert-card reveal" style="padding:20px;border:1.5px solid var(--cyan-dim);background:linear-gradient(135deg,rgba(0,200,255,0.08) 0%,rgba(0,200,255,0.02) 100%);">
@@ -2648,12 +3744,12 @@ function generateResumePDF() {
     </div>
   </section>
 
-  <div class=\"sec-divider\"></div>
+  <div class="sec-divider"></div>
 
   <!-- ══════════ CONTACT / DEPLOY ══════════ -->
-  <section id=\"contact\">
-    <div class=\"contact-tagline reveal\">// INITIATING CONTACT SEQUENCE</div>
-    <h2 class=\"contact-headline reveal reveal-delay-1\">
+  <section id="contact">
+    <div class="contact-tagline reveal">// INITIATING CONTACT SEQUENCE</div>
+    <h2 class="contact-headline reveal reveal-delay-1">
       Ready to<br><span>Deploy.</span>
     </h2>
     <p class="contact-sub reveal reveal-delay-2">
