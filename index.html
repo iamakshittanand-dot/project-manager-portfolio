@@ -1549,16 +1549,50 @@
       margin-bottom: 20px;
     }
   }
+@media (max-width: 768px) {
 
-  @media (max-width: 900px) {
-    .profile-frame {
-      width: 280px;
-      height: 360px;
-    }
-    #command-header > div:first-of-type {
-      gap: 30px;
-    }
+  #command-header > div:first-of-type {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center !important;
+      gap: 20px !important;
   }
+
+  .hero-profile-container {
+      order: 1 !important;
+      margin: 0 auto !important;
+  }
+
+  .command-header-content {
+      order: 2 !important;
+      max-width: 100% !important;
+      text-align: center !important;
+      align-items: center !important;
+  }
+
+  .profile-frame {
+      width: 120px !important;
+      height: 180px !important;
+  }
+
+  .hero-name {
+      font-size: 42px !important;
+      line-height: 1 !important;
+  }
+
+  .hero-name span,
+  .hero-name em {
+      display: block !important;
+  }
+
+  .command-header-content div[style*="max-width:560px"] {
+      max-width: 100% !important;
+      width: 100% !important;
+      text-align: center !important;
+  }
+}
+ 
 
   @media (max-width: 768px) {
     section {
@@ -1879,16 +1913,15 @@
     }
 
     .profile-frame {
-      width: 85px;
-      height: 110px;
+      width: 120px;
+      height: 180px;
       border-radius: 3px;
     }
 
     .hero-name {
-      font-size: clamp(24px, 5.5vw, 40px);
-      margin-bottom: -1px;
-      margin-top: 6px;
-    }
+    font-size: 42px;
+    line-height: 1;
+}
 
     .hero-title {
       font-size: 8px;
@@ -1897,10 +1930,11 @@
     }
 
     .command-header-content > div:nth-child(2) {
-      font-size: 9px;
-      line-height: 1.25;
-      margin-top: 8px;
-    }
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    max-width: 100%;
+}
 
     #command-header > div:nth-child(2) {
       gap: 5px;
@@ -2324,7 +2358,62 @@
       left: 12px;
       font-size: 14px;
     }
+
+  
   }
+  @media (max-width: 768px) {
+
+  #command-header > div:first-of-type {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      width: 100% !important;
+  }
+
+  .hero-profile-container {
+      order: 1 !important;
+      width: 100% !important;
+      display: flex !important;
+      justify-content: center !important;
+      margin: 0 auto 20px auto !important;
+  }
+
+    .command-header-content{
+      width:100% !important;
+      max-width:100% !important;
+      text-align:left !important;
+  }
+
+  .hero-title{
+      text-align:center !important;
+      width:100%;
+  }
+  
+
+
+  .command-header-content > div:nth-child(2) {
+    text-align: left !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    line-height: 1.6 !important;
+    font-size: 14px !important;
+}
+
+  .hero-name span,
+  .hero-name em {
+      display: block !important;
+  }
+
+  .hero-name{
+    text-align:center !important;
+}
+
+  #rotating-titles {
+      display: none !important;
+  }
+}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2707,10 +2796,7 @@ function generateResumePDF() {
     <a href="interactive.html" style="color:rgba(0,200,255,0.7)">▸ Interactive Mode</a>
     <a href="academy.html" style="color:rgba(176,107,255,0.7)">PM Academy</a>
   </nav>
-  <div class="hud-status">
-    <div class="hud-status-dot"></div>
-    AVAILABLE
-  </div>
+  
 </div>
 
 <!-- ─── MAIN ──────────────────────────── -->
@@ -2749,21 +2835,17 @@ function generateResumePDF() {
           <div class="profile-accent-corner tr"></div>
           <div class="profile-accent-corner bl"></div>
           <div class="profile-accent-corner br"></div>
-          <div class="profile-status-badge">
-            <div class="profile-status-dot"></div>
-            AVAILABLE
-          </div>
-        </div>
+      </div>
       </div>
 
     </div>
 
     <!-- CTA buttons - separate row -->
-    <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:nowrap;width:100%;align-items:center;justify-content:flex-start;">
-      <a class="btn-primary" href="#enterprise-projects">View Projects</a>
-      <button class="btn-ghost" onclick="generateResumePDF()" style="font-family: var(--font-display); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; padding: 16px 36px; border: 1px solid var(--border); color: var(--text-secondary); background: transparent; border-radius: 3px; cursor: pointer; transition: all 0.3s;">Download Resume</button>
-      <a class="btn-ghost" href="#contact">Contact Me</a>
-    </div>
+    <div class="hero-buttons">
+  <a class="btn-primary" href="#enterprise-projects">View Projects</a>
+  <button class="btn-ghost" onclick="generateResumePDF()">Download Resume</button>
+  <a class="btn-ghost" href="#contact">Contact Me</a>
+</div>
 
     <!-- Hero metrics: enterprise-style -->
     <div class="hero-stats" style="margin-top:40px;">
